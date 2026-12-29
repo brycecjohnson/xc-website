@@ -5,13 +5,17 @@
 # 
 # Prerequisites:
 #   - AWS CLI installed and configured (aws configure)
-#   - IAM user with S3FullAccess and CloudFrontFullAccess
+#   - IAM permissions limited to this bucket and distribution (see CLAUDE.md)
 #
 # Usage: 
-#   sh scripts/deploy-s3.sh
+#   bash scripts/deploy-s3.sh
 #   or: npm run deploy-s3
 #
-# Environment variables (optional - defaults shown):
+# Environment variables (optional - defaults shown below)
+
+# Stop on the first error, unset variable or failed pipeline
+set -euo pipefail
+
 BUCKET_NAME="${BUCKET_NAME:-skyview-xc-team}"
 REGION="${AWS_REGION:-us-east-1}"
 CLOUDFRONT_DISTRIBUTION_ID="${CLOUDFRONT_DISTRIBUTION_ID:-E31P5TNTOVU0J5}"
@@ -19,8 +23,14 @@ CLOUDFRONT_DOMAIN="${CLOUDFRONT_DOMAIN:-d9mvm5wuesb39.cloudfront.net}"
 
 echo "🚀 Deploying to AWS S3..."
 
-# Create bucket if it doesn't exist
-aws s3api head-bucket --bucket "$BUCKET_NAME" 2>/dev/null || {
+# Create the bucket only if AWS says it doesn't exist (404). Any other failure,
+# such as expired credentials or no access (403), stops the deploy.
+if ! HEAD_ERROR=$(aws s3api head-bucket --bucket "$BUCKET_NAME" 2>&1 >/dev/null); then
+    if [[ "$HEAD_ERROR" != *"(404)"* ]]; then
+        echo "❌ Could not check bucket $BUCKET_NAME: $HEAD_ERROR" >&2
+        exit 1
+    fi
+
     echo "Creating bucket $BUCKET_NAME..."
     aws s3api create-bucket --bucket "$BUCKET_NAME" --region "$REGION"
     
@@ -40,7 +50,7 @@ aws s3api head-bucket --bucket "$BUCKET_NAME" 2>/dev/null || {
             }
         ]
     }'
-}
+fi
 
 # Sync newsletters folder
 aws s3 sync newsletters/ "s3://$BUCKET_NAME/newsletters/" --delete

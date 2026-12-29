@@ -6,7 +6,7 @@
   "license": "MIT",
   "scripts": {
     "serve": "python3 -m http.server 8000",
-    "deploy-s3": "sh scripts/deploy-s3.sh",
+    "deploy-s3": "bash scripts/deploy-s3.sh",
     "build": "sh scripts/build.sh",
     "test": "playwright test",
     "test:e2e": "playwright test tests/e2e/",

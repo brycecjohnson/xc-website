@@ -34,7 +34,7 @@ npm run test:ui              # Interactive Playwright UI
 npm run test:e2e             # Run E2E tests only
 
 # Deploy to AWS
-npm run deploy-s3            # or: sh scripts/deploy-s3.sh
+npm run deploy-s3            # or: bash scripts/deploy-s3.sh
 ```
 
 ## CSS Architecture
@@ -93,6 +93,7 @@ skyview-xc-team/
    - Add to newsletters/ folder with naming: `week#-newsletter.html`
    - Update index.html with new link
    - **CRITICAL**: Never make up specific details about races, team events, bus times, dinner locations, or any logistics. Always keep announcements generic and refer readers to TeamSnap for actual details
+   - **CRITICAL**: The site is public. Never publish athlete names, dismissal/bus/return/practice end times, pickup spots, or coach absences, even when they are provided. Those go in TeamSnap
 
 2. **New Quick Link/Resource**:
    - Create standalone HTML file in root
@@ -115,9 +116,12 @@ skyview-xc-team/
 - `CLOUDFRONT_DOMAIN`: d9mvm5wuesb39.cloudfront.net
 
 **Required AWS Permissions**:
-- S3FullAccess (bucket operations)
-- CloudFrontFullAccess (CDN management)
-- IAMReadOnlyAccess (permission checking)
+Deploying to the existing bucket needs only these, limited to this one bucket and distribution:
+- `s3:ListBucket` on `arn:aws:s3:::skyview-xc-team`
+- `s3:PutObject`, `s3:DeleteObject` on `arn:aws:s3:::skyview-xc-team/*`
+- `cloudfront:CreateInvalidation` on distribution `E31P5TNTOVU0J5`
+
+Avoid `S3FullAccess` and `CloudFrontFullAccess`, which cover every bucket and distribution in the account. First-time bucket creation and `setup-monitoring.sh` need extra permissions; use an admin login for those.
 
 ### Code Style Preferences
 

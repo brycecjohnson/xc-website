@@ -4,7 +4,7 @@ A production static site built for a real high school cross country team, design
 
 Built for my wife's team at Skyview Academy (Colorado) — used weekly by 50+ athlete families during the fall season.
 
-**Live site**: [skyviewxc.com](https://d9mvm5wuesb39.cloudfront.net)
+**Live site**: [d9mvm5wuesb39.cloudfront.net](https://d9mvm5wuesb39.cloudfront.net)
 
 ## What This Demonstrates
 
