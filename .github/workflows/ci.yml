@@ -14,7 +14,7 @@ jobs:
   # Gate 1: Lint & Validate
   validate:
     name: Validate HTML & Structure
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
@@ -53,7 +53,7 @@ jobs:
   # Gate 2: E2E Tests
   test:
     name: E2E Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: validate
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -94,7 +94,7 @@ jobs:
   # Gate 3: Accessibility Audit
   accessibility:
     name: Accessibility Audit
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: validate
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -127,7 +127,7 @@ jobs:
   # Gate 4: Performance Budget
   performance:
     name: Performance Budget
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: validate
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -170,7 +170,7 @@ jobs:
   # Gate 5: Link Validation
   links:
     name: Link Validation
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: validate
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -195,7 +195,7 @@ jobs:
   # Gate 6: All gates must pass
   quality-gate:
     name: Quality Gate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [test, accessibility, performance, links]
     if: always()
     steps:
