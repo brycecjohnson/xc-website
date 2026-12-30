@@ -28,6 +28,7 @@
   --color-primary: #2563eb;
   --color-primary-hover: #1d4ed8;
   --color-primary-light: #dbeafe;
+  --color-primary-text: #2563eb; /* *-text tokens keep 4.5:1 contrast in both themes */
 
   /* Accent - nod to original purple */
   --color-accent: #7c3aed;
@@ -41,6 +42,8 @@
   --color-warning-light: #fef3c7;
   --color-error: #dc2626;
   --color-error-light: #fee2e2;
+  --color-error-text: #b91c1c;
+  --color-success-text: #047857;
   --color-info: #0891b2;
   --color-info-light: #cffafe;
 
@@ -205,7 +208,7 @@ strong {
 }
 
 a {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   text-decoration: none;
   transition: color var(--transition-fast);
 }
@@ -316,6 +319,7 @@ section {
 }
 
 .nav-logo {
+  min-height: 44px;
   font-weight: 700;
   font-size: var(--text-lg);
   color: var(--color-text);
@@ -326,7 +330,7 @@ section {
 }
 
 .nav-logo:hover {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   text-decoration: none;
 }
 
@@ -377,6 +381,8 @@ section {
 
 /* Theme Toggle Button */
 .theme-toggle {
+  min-width: 44px;
+  min-height: 44px;
   background: none;
   border: none;
   cursor: pointer;
@@ -402,6 +408,10 @@ section {
 /* Mobile Menu Toggle */
 .mobile-menu-toggle {
   display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
   background: none;
   border: none;
   cursor: pointer;
@@ -426,7 +436,7 @@ section {
 }
 
 .back-link:hover {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   text-decoration: none;
 }
 
@@ -709,7 +719,7 @@ section {
 
 .day-label {
   font-weight: 600;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   width: 120px;
   flex-shrink: 0;
 }
@@ -739,7 +749,7 @@ section {
 }
 
 .workout-key-item strong {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 600;
 }
 
@@ -814,7 +824,7 @@ section {
 }
 
 .footer-attribution a:hover {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   text-decoration-color: var(--color-primary);
 }
 
@@ -832,7 +842,7 @@ section {
 }
 
 .footer-links a:hover {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 /* Page-specific footer (newsletters) */
@@ -881,6 +891,9 @@ section {
    ========================================================================== */
 
 [data-theme="dark"] {
+  --color-primary-text: #93c5fd;
+  --color-error-text: #fca5a5;
+  --color-success-text: #6ee7b7;
   --color-bg: #0f172a;
   --color-bg-secondary: #1e293b;
   --color-bg-tertiary: #334155;
@@ -988,7 +1001,7 @@ section {
   }
 
   .mobile-menu-toggle {
-    display: block;
+    display: flex;
   }
 
   .site-container {

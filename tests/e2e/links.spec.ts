@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { allPages } from './pages';
 
 /**
  * Link Validation Tests
@@ -7,18 +8,8 @@ import { test, expect } from '@playwright/test';
  * External links are checked for proper attributes but not fetched.
  */
 
-const pagesToCheck = [
-  '/',
-  '/newsletter-archive.html',
-  '/training.html',
-  '/results.html',
-  '/season-plan.html',
-  '/training-level-guide.html',
-  '/daniels-method-guide.html',
-];
-
 test.describe('Internal Links', () => {
-  for (const pagePath of pagesToCheck) {
+  for (const pagePath of allPages) {
     test(`all internal links on ${pagePath} are valid`, async ({ page, request }) => {
       await page.goto(pagePath);
 
@@ -43,7 +34,8 @@ test.describe('Internal Links', () => {
       for (const link of uniqueLinks) {
         if (!link) continue;
 
-        const response = await request.get(link);
+        // Resolve against the page, so ../ links in newsletters are checked correctly
+        const response = await request.get(new URL(link, page.url()).href);
         expect(
           response.status(),
           `Link ${link} on page ${pagePath} returned ${response.status()}`

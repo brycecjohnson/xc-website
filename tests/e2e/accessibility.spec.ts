@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { allPages, sitePages } from './pages';
 
 /**
  * Accessibility Tests
@@ -8,29 +9,16 @@ import AxeBuilder from '@axe-core/playwright';
  * These tests ensure the site is accessible to users with disabilities.
  */
 
-const pagesToTest = [
-  { path: '/', name: 'Homepage' },
-  { path: '/newsletter-archive.html', name: 'Newsletter Archive' },
-  { path: '/training.html', name: 'Training' },
-  { path: '/results.html', name: 'Results' },
-  { path: '/training-level-guide.html', name: 'Training Level Guide' },
-];
+const wcagTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 test.describe('Accessibility Audit', () => {
-  for (const page of pagesToTest) {
-    test(`${page.name} passes accessibility audit`, async ({ page: browserPage }) => {
-      await browserPage.goto(page.path);
+  for (const path of allPages) {
+    test(`${path} passes accessibility audit`, async ({ page }) => {
+      await page.goto(path);
 
-      const accessibilityScanResults = await new AxeBuilder({ page: browserPage })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-        .analyze();
+      const { violations } = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
 
-      // Filter out minor issues
-      const violations = accessibilityScanResults.violations.filter(
-        (v) => v.impact === 'serious' || v.impact === 'critical'
-      );
-
-      expect(violations, `Accessibility violations on ${page.name}`).toEqual([]);
+      expect(violations, `Accessibility violations on ${path}`).toEqual([]);
     });
   }
 });
@@ -184,23 +172,18 @@ test.describe('Color Contrast', () => {
   });
 });
 
+// Newsletters are standalone pages with no dark theme
 test.describe('Dark Mode Accessibility', () => {
-  test('dark mode maintains accessibility', async ({ page }) => {
-    await page.goto('/');
+  test.use({ colorScheme: 'dark' });
 
-    // Toggle dark mode
-    await page.click('.theme-toggle');
-    await page.waitForTimeout(300); // Wait for transition
+  for (const path of sitePages) {
+    test(`${path} passes accessibility audit in dark mode`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
-    // Run accessibility scan in dark mode
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa'])
-      .analyze();
+      const { violations } = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
 
-    const violations = results.violations.filter(
-      (v) => v.impact === 'serious' || v.impact === 'critical'
-    );
-
-    expect(violations, 'Dark mode should maintain accessibility').toEqual([]);
-  });
+      expect(violations, `Dark mode accessibility violations on ${path}`).toEqual([]);
+    });
+  }
 });

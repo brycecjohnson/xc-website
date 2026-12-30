@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { allPages } from './pages';
 
 /**
  * Navigation Tests
@@ -27,12 +28,24 @@ test.describe('Page Loading', () => {
 
       // Verify page title contains expected text
       await expect(browserPage).toHaveTitle(new RegExp(page.title, 'i'));
+    });
+  }
 
-      // Verify no JavaScript errors
-      const errors: string[] = [];
-      browserPage.on('pageerror', (error) => errors.push(error.message));
-      await browserPage.waitForLoadState('networkidle');
-      expect(errors).toHaveLength(0);
+  for (const path of allPages) {
+    test(`${path} loads without script errors or missing files`, async ({ page, baseURL }) => {
+      // Listen before navigating, or anything thrown during load is missed
+      const problems: string[] = [];
+      page.on('pageerror', (error) => problems.push(`Script error: ${error.message}`));
+      page.on('response', (response) => {
+        if (response.url().startsWith(baseURL!) && response.status() >= 400) {
+          problems.push(`${response.status()}: ${response.url()}`);
+        }
+      });
+
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+
+      expect(problems).toEqual([]);
     });
   }
 });

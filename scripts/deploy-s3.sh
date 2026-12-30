@@ -61,8 +61,8 @@ aws s3 sync styles/ "s3://$BUCKET_NAME/styles/" --delete
 # Sync scripts folder (only client-side JS)
 aws s3 cp scripts/theme-toggle.js "s3://$BUCKET_NAME/scripts/theme-toggle.js"
 
-# Upload all HTML files in root directory
-for file in *.html; do
+# Upload all HTML files, and the PDFs they link to, in root directory
+for file in *.html *.pdf; do
     if [ -f "$file" ]; then
         echo "Uploading $file..."
         aws s3 cp "$file" "s3://$BUCKET_NAME/$file"

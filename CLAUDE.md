@@ -13,12 +13,12 @@ This is the Skyview Academy Cross Country Team website - a static site hosted on
 
 ### Technical Stack
 - **Frontend**: HTML with shared CSS stylesheet (`styles/main.css`) using CSS custom properties as design tokens
-- **Testing**: Playwright + axe-core (118 E2E tests)
+- **Testing**: Playwright + axe-core (100 E2E tests, each run on desktop and mobile)
 - **CI/CD**: GitHub Actions 6-gate quality pipeline
 - **Hosting**: AWS S3 static website
 - **CDN/HTTPS**: AWS CloudFront
 - **Monitoring**: AWS CloudWatch (dashboard + alarms)
-- **Deployment**: GitHub Pages (CI) + AWS S3 (production)
+- **Deployment**: `npm run deploy-s3` to AWS S3 (run by hand)
 - **Version Control**: Git/GitHub
 
 ## Key Commands
@@ -28,7 +28,7 @@ This is the Skyview Academy Cross Country Team website - a static site hosted on
 npm run serve                # View at http://localhost:8000
 
 # Testing
-npm test                     # Run all 118 Playwright tests
+npm test                     # Run all Playwright tests
 npm run test:headed          # Run tests in visible browser
 npm run test:ui              # Interactive Playwright UI
 npm run test:e2e             # Run E2E tests only
@@ -50,13 +50,15 @@ All pages share `styles/main.css` which uses CSS custom properties as design tok
 `.github/workflows/ci.yml` runs a 6-gate pipeline on every push/PR:
 
 1. **Validate** — Check required files exist, validate HTML syntax
-2. **E2E Tests** — Full Playwright suite (118 tests)
+2. **E2E Tests** — Full Playwright suite on desktop and mobile
 3. **Accessibility Audit** — axe-core WCAG 2.1 AA checks
 4. **Performance Budget** — CSS < 100KB, page load assertions
 5. **Link Validation** — Internal/external link checks
 6. **Quality Gate** — All gates must pass
 
-`.github/workflows/deploy.yml` deploys to GitHub Pages after CI passes.
+Nothing deploys automatically. After a merge, run `npm run deploy-s3`.
+
+Tests find pages from disk (`tests/e2e/pages.ts`), so new pages and newsletters are covered automatically. For colored text, use the `--color-*-text` tokens, which keep 4.5:1 contrast in both themes. In newsletters, use `#4c51bf` for purple text.
 
 ## Project Structure
 
@@ -69,10 +71,9 @@ skyview-xc-team/
 │   ├── setup-monitoring.sh   # CloudWatch dashboard provisioning
 │   └── theme-toggle.js       # Dark mode toggle
 ├── newsletters/              # Weekly newsletter HTML files
-├── tests/e2e/                # Playwright test suites (118 tests)
+├── tests/e2e/                # Playwright test suites
 ├── .github/workflows/
-│   ├── ci.yml                # 6-gate quality pipeline
-│   └── deploy.yml            # GitHub Pages deployment
+│   └── ci.yml                # 6-gate quality pipeline
 ├── playwright.config.ts      # Test configuration
 ├── package.json              # NPM scripts
 └── CLAUDE.md                 # This file
@@ -172,7 +173,7 @@ npm run deploy-s3
 
 ### Test Before Deploying
 ```bash
-npm test                     # Run all 118 E2E tests
+npm test                     # Run all E2E tests
 npm run serve                # Manual check at http://localhost:8000
 ```
 
