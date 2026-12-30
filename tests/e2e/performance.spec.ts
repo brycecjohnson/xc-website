@@ -173,32 +173,6 @@ test.describe('Page Weight', () => {
   });
 });
 
-test.describe('Caching Headers', () => {
-  test('static assets have cache headers', async ({ page }) => {
-    const responses: { url: string; cacheControl: string | null }[] = [];
-
-    page.on('response', async (response) => {
-      const url = response.url();
-      if (url.endsWith('.css') || url.endsWith('.js')) {
-        responses.push({
-          url,
-          cacheControl: response.headers()['cache-control'] || null,
-        });
-      }
-    });
-
-    await page.goto('/');
-    await page.waitForLoadState('networkidle');
-
-    // Note: Local dev server won't have cache headers, but production should
-    // This test documents the expectation for production deployment
-    console.log('Cache headers for static assets:');
-    responses.forEach((r) => {
-      console.log(`  ${r.url}: ${r.cacheControl || 'none'}`);
-    });
-  });
-});
-
 test.describe('Mobile Performance', () => {
   test('page performs well on mobile viewport', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });

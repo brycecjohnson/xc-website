@@ -119,31 +119,25 @@ test.describe('Content Readability', () => {
 });
 
 test.describe('Touch Targets', () => {
-  test('buttons and links have adequate touch target size on mobile', async ({ page }) => {
+  test('buttons, menu links and cards are at least 44px on mobile', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto('/');
+    await page.locator('.mobile-menu-toggle').click();
+    await expect(page.locator('.nav-links')).toBeVisible();
 
-    // Check clickable elements
-    const clickables = page.locator('a, button');
-    const count = await clickables.count();
+    // Links inside a line of text are exempt from target size rules
+    const targets = page.locator('button, .nav-logo, .nav-links a, .newsletter-card, .feature-card');
+    const tooSmall: string[] = [];
 
-    for (let i = 0; i < Math.min(count, 20); i++) {
-      // Check first 20 elements
-      const element = clickables.nth(i);
-
-      if (await element.isVisible()) {
-        const box = await element.boundingBox();
-        if (box) {
-          // Minimum touch target should be 44x44 (WCAG recommendation)
-          // We'll use 40 to account for padding
-          const minDimension = Math.min(box.width, box.height);
-          // Only check if element has content (not just spacing)
-          if (box.width > 0 && box.height > 0) {
-            // Inline text links may be shorter in height; check width meets minimum
-            expect(box.height).toBeGreaterThanOrEqual(16);
-          }
-        }
+    for (const target of await targets.all()) {
+      const box = await target.boundingBox();
+      if (!box || box.width < 44 || box.height < 44) {
+        const name = (await target.getAttribute('aria-label')) || (await target.innerText());
+        tooSmall.push(`${name}: ${box?.width}x${box?.height}`);
       }
     }
+
+    expect(await targets.count()).toBeGreaterThan(5);
+    expect(tooSmall).toEqual([]);
   });
 });
